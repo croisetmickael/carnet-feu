@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Carnet Feu : carnet personnel et local des expositions du sapeur-pompier. Gratuit, sans compte, sans serveur.">
+<title>Carnet Feu — carnet d'exposition du sapeur-pompier</title>
+<link rel="icon" href="app/icon.svg">
+<style>
+:root{--bg:#14110f;--fg:#f3ece6;--mut:#a39a92;--card:#201b18;--em:#ff6a2b}
+*{box-sizing:border-box}html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,sans-serif}
+section{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:8vh max(6vw,20px);max-width:1000px;margin:auto;position:relative}
+.k{color:var(--em);letter-spacing:.25em;font-size:.75rem;text-transform:uppercase;margin-bottom:1rem}
+.n{position:absolute;top:24px;right:6vw;color:var(--mut);font-size:.75rem;letter-spacing:.2em}
+h1,h2{font-size:clamp(2rem,7vw,4.5rem);line-height:1.02;text-transform:uppercase;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(3rem,13vw,8rem)}h1 em,h2 em{color:var(--em);font-style:normal}
+p.l{font-size:1.2rem;color:var(--mut);max-width:40ch}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:1.5rem}
+.g div{background:var(--card);border-left:3px solid var(--em);padding:14px 16px;border-radius:6px}
+.g b{display:block;text-transform:uppercase;font-size:.8rem;letter-spacing:.15em;margin-bottom:4px}
+.g span{color:var(--mut);font-size:.95rem}
+a.b{display:inline-block;background:var(--em);color:#fff;padding:16px 28px;border-radius:12px;font-weight:700;text-decoration:none;margin-top:1.5rem;align-self:flex-start}
+footer{padding:40px 6vw;color:var(--mut);font-size:.8rem;max-width:1000px;margin:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<footer>Application indépendante, non officielle. Elle s'inspire du guide DGSCGC « Prévention des risques liés à la toxicité des fumées » et de la circulaire du 14 janvier 2025 ; la source officielle est sur interieur.gouv.fr. Carnet Feu ne remplace pas le relevé réglementaire du service, ne pose aucun diagnostic et ne transmet rien à personne.</footer>
+<script>
+// Contenu : [kicker, titre (<em> = accent), chapô, [[étiquette, texte], …]]
+const S = [
+ ['Carnet d\'exposition opérationnelle du sapeur-pompier','Carnet <em>Feu</em>','Traçabilité des conditions d\'exposition. Le feu passe, le carnet reste.',[['Gratuit','Sans compte, sans publicité'],['Local','Tout reste sur le téléphone'],['Web','iPhone et Android, sans magasin d\'applications']]],
+ ['01 · Le constat','L\'exposition de sapeur-pompier est <em>cancérogène</em>','Groupe 1 : niveau de preuve le plus élevé du CIRC (Monographie 132, 2022). La circulaire DGSCGC du 14 janvier 2025 demande une traçabilité individuelle des expositions.'],
+ ['01 · Le constat','Dans dix ans, <em>qui s\'en souviendra ?</em>','Combien de feux cette année-là ? Sous ARI ? Pendant combien de temps ? Qu\'est-ce qui brûlait ? Rentré au centre en tenue souillée ? Le carnet garde la réponse, le soir même.'],
+ ['En bref','Un carnet <em>personnel</em>. Pas un logiciel de service.','',[['Personnel','Il est à l\'agent, qui l\'emporte s\'il change de service'],['Gratuit','Pas de compte, pas d\'abonnement'],['Local','Chiffré sur l\'appareil, aucun serveur, aucune transmission'],['Adossé','Au guide national sur la toxicité des fumées']]],
+ ['02 · Déclarer','Un appui. <em>L\'instant est gardé.</em>','Au retour d\'intervention, un seul bouton : « J\'ai été exposé ». La fiche existe aussitôt, datée et heurée ; le détail se complète plus tard.',[['Intervention','Sur le terrain : feu, secours…'],['Formation / exercice','Caisson, maison à feu, manœuvre'],['Hors intervention','Produit en service courant : atelier, cuisine…']]],
+ ['02 · Déclarer','Six natures. <em>Pas seulement la fumée.</em>','Fumées / feu, amiante, agents chimiques, radiologique, risque biologique, choc psychologique.'],
+ ['02 · Déclarer','Ce qui brûlait dit <em>ce qu\'on a respiré</em>','Seize familles de matériaux. Rien n\'est mesuré : c\'est une aide à la mémoire, pas une analyse.'],
+ ['02 · Déclarer','Intensité. Durée. <em>Protection.</em>','Les trois données qui comptent, demandées simplement. Une ligne par phase si l\'intensité a varié.',[['Intensité','Faible, modérée, forte : appréciation personnelle'],['Durée','Temps passé dans l\'ambiance ou les fumées'],['Protection','De l\'ARI à « aucune »']]],
+ ['02 · Déclarer','Le feu s\'éteint. <em>L\'exposition continue.</em>','Tenue souillée, peau, chaleur, trajet en cabine, gestes de décontamination : chaque voie est notée.'],
+ ['02 · Déclarer','Ce qu\'on a ressenti. <em>Sans diagnostic.</em>','Symptômes déclarés, quand ils sont apparus, comment ils ont évolué. L\'application conserve un ressenti, jamais un avis médical.'],
+ ['03 · Formation & caserne','Le caisson <em>aussi</em>','Passage par passage, avec sa fonction, sa durée, son intensité. Les années de présence en caserne comptent aussi dans le relevé.'],
+ ['04 · Restituer','Une carrière, <em>lisible d\'un regard</em>','Synthèse, points d\'attention pour le médecin, parcours dans le temps, détail fiche par fiche.',[['Relevé','Sur une année, une période ou toute la carrière'],['CSV','Une ligne par fiche, lisible par tout tableur'],['PDF','Impression directe, sans serveur']]],
+ ['05 · Protéger','Personne d\'autre <em>ne lit ce carnet</em>','Chiffrement AES-256 par code, clé dérivée PBKDF2, aucune requête réseau : la politique de sécurité du navigateur l\'interdit.',[['Base','Chiffrée sur l\'appareil'],['Sauvegarde','Fichier chiffré que l\'agent range où il veut'],['Réseau','Aucun appel sortant']]],
+ ['05 · Protéger','Ce que Carnet Feu <em>ne fait pas</em>','Il ne remplace pas le relevé réglementaire du service. Il ne pose aucun diagnostic. Il ne transmet rien, à personne. Il ne contrôle personne.']
+];
+const m = document.getElementById('m'), esc = s => s;
+m.innerHTML = S.map((s, i) => `<section><div class="n">${String(i + 1).padStart(2, '0')} / ${S.length + 1}</div><div class="k">${s[0]}</div>${i ? `<h2>${s[1]}</h2>` : `<h1>${s[1]}</h1>`}${s[2] ? `<p class="l">${s[2]}</p>` : ''}${s[3] ? `<div class="g">${s[3].map(c => `<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>` : ''}</section>`).join('')
+ + `<section><div class="n">${S.length + 1} / ${S.length + 1}</div><div class="k">Commencer</div><h2>Le meilleur moment : <em>le prochain retour</em></h2><p class="l">Ouvre le carnet, puis « Ajouter à l'écran d'accueil ».</p><a class="b" href="app/">Ouvrir Carnet Feu</a></section>`;
+</script>
+</body>
+</html>
