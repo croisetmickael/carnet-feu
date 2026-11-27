@@ -72,12 +72,30 @@ function ficheLine(f) {
   return `<button class="row" data-edit="${f.id}"><b>${esc(f.date.replace('T', ' '))}</b> · ${esc(L.types[f.type])}${f.complete ? '' : ' <i class="tag">à compléter</i>'}<br><small>${esc([f.motif, f.commune, f.intensite && 'fumées ' + f.intensite, f.duree && f.duree + ' min'].filter(Boolean).join(' · '))}</small></button>`;
 }
 
+// ---------- lecteur de présentation (diapos défilant comme une vidéo) ----------
+let vid = { i: 0, t: 0, timer: null }; const DUR = 6000;
+const slideHtml = s => `<div class="k">${s[0]}</div><h2>${s[1]}</h2>${s[2] ? `<p>${s[2]}</p>` : ''}${s[3] ? `<div class="sg">${s[3].map(c => `<div><b>${c[0]}</b>${c[1]}</div>`).join('')}</div>` : ''}`;
+function stopVid() { clearInterval(vid.timer); vid.timer = null; $('#pp') && ($('#pp').textContent = '▶'); $('#frame')?.classList.remove('play'); }
+function showSlide(i) {
+  vid.i = (i + SLIDES.length) % SLIDES.length; vid.t = 0;
+  $('#slide').innerHTML = slideHtml(SLIDES[vid.i]); $('#cnt').textContent = `${vid.i + 1} / ${SLIDES.length}`; bar();
+}
+const bar = () => { $('#bar').style.width = ((vid.i + vid.t / DUR) / SLIDES.length * 100) + '%'; };
+function playVid() {
+  if (vid.timer) return stopVid();
+  $('#pp').textContent = '❚❚'; $('#frame').classList.add('play');
+  vid.timer = setInterval(() => { vid.t += 100; if (vid.t >= DUR) { if (vid.i === SLIDES.length - 1) return stopVid(); showSlide(vid.i + 1); } else bar(); }, 100);
+}
+const player = () => `<div class="video noprint"><div id="frame"><div id="slide">${slideHtml(SLIDES[vid.i])}</div><button id="big" aria-label="Lire la présentation">▶</button></div>
+  <div class="ctl"><button id="prev" aria-label="Précédent">⏮</button><button id="pp" aria-label="Lecture / pause">▶</button><button id="next" aria-label="Suivant">⏭</button><div class="trk"><i id="bar"></i></div><small id="cnt">${vid.i + 1} / ${SLIDES.length}</small></div></div>`;
+
 function render() {
+  stopVid();
   const v = $('#view'), all = db.fiches.filter(inPeriod), s = stats(all);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   const draft = db.fiches.find(f => !f.complete);
   if (tab === 'home') {
-    v.innerHTML = `<h1>Exposition</h1>
+    v.innerHTML = `<h1>Exposition</h1>${player()}
       <p class="big"><b>${s.n}</b> expositions · <b>${hm(s.min)}</b> déclarées</p>
       <p class="note">Indicateur : les durées déclarées restent approximatives.</p>
       <button class="cta" id="expose">J'ai été exposé</button>
@@ -162,6 +180,9 @@ async function setPin() {
 document.addEventListener('click', async e => {
   const t = e.target.closest('button,nav button'); if (!t) return;
   if (t.dataset.tab) { tab = t.dataset.tab; render(); }
+  else if (t.id === 'pp' || t.id === 'big') { $('#big').hidden = true; playVid(); }
+  else if (t.id === 'prev') showSlide(vid.i - 1);
+  else if (t.id === 'next') showSlide(vid.i + 1);
   else if (t.id === 'expose') { const f = { id: crypto.randomUUID(), date: nowLocal(), type: 'intervention', natures: [], materiaux: [], decon: [], symptomes: [], complete: false }; db.fiches.push(f); await save(); editor(f.id); }
   else if (t.id === 'add') editor();
   else if (t.dataset.edit) editor(t.dataset.edit);
@@ -193,7 +214,7 @@ async function boot() {
     const box = JSON.parse(raw);
     while (true) {
       try { db = await unseal(box, box.plain ? '' : prompt('Code du carnet :') ?? ''); break; }
-      catch { if (!confirm('Code incorrect. Réessayer ?')) { document.body.innerHTML = '<p style="padding:2rem">Carnet verrouillé. Recharge la page.</p>'; return; } }
+      catch { if (!confirm('Code incorrect. Réessayer ?')) { document.body.innerHTML = '<p>Carnet verrouillé. Recharge la page.</p>'; return; } }
     }
   }
   render();
